@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="EpgGuiaScreen" extends="Group">
+    <interface>
+        <field id="content" type="node" />
+        <field id="channel" type="integer" alwaysNotify="true" onChange="setVideo"/>
+        <field id="boxFlag" type="boolean"/>
+        <field id="menuItemSelected" type="integer" alwaysNotify="true" value="-1"/>
+        <field id="showCategories" type="boolean" alwaysNotify="true"/>
+        <field id="selectedCategoryId" type="string"/>
+    </interface>
+
+    <script type="text/brightscript" uri="pkg:/components/generalUtils.brs" />
+    <script type="text/brightscript" uri="pkg:/components/ParentalControl/ParentalControl.brs" />
+    <script type="text/brightscript" uri="pkg:/components/EpgGuiaScreen/EpgGuiaScreen.brs"/>
+
+    <children>
+        <!-- ============ BACKGROUND ============ -->
+        <Rectangle id="mainBg" width="1920" height="1080" color="0x141414FF" />
+
+        <!-- ============ TOP NAV OVERLAY (always visible) ============ -->
+        <Group id="topNavOverlay" translation="[0,0]">
+            <Rectangle width="1920" height="80" color="0x000000" opacity="0.90" />
+            <Poster id="logoImage" width="55" height="55" translation="[25,12]" loadDisplayMode="scaleToFit" uri="" />
+            
+            <!-- Search -->
+            <Group id="epgNavItem0" translation="[100,12]">
+                <Rectangle id="epgNavBg0" width="160" height="56" color="0x00000000" opacity="0.0" cornerRadius="8" />
+                <Poster width="24" height="24" translation="[8,16]" loadDisplayMode="scaleToFit" 
+                    uri="pkg:/images/iconos_menu/Search.png" />
+                <Label id="epgNavLabel0" text="Search" color="#AAAAAA" font="font:SmallBoldSystemFont" 
+                    translation="[38,16]" width="120" />
+            </Group>
+            <!-- Home -->
+            <Group id="epgNavItem1" translation="[280,12]">
+                <Rectangle id="epgNavBg1" width="130" height="56" color="0x00000000" opacity="0.0" cornerRadius="8" />
+                <Label id="epgNavLabel1" text="Home" color="#AAAAAA" font="font:SmallBoldSystemFont" 
+                    translation="[14,16]" width="120" />
+            </Group>
+            <!-- Movies -->
+            <Group id="epgNavItem2" translation="[430,12]">
+                <Rectangle id="epgNavBg2" width="140" height="56" color="0x00000000" opacity="0.0" cornerRadius="8" />
+                <Label id="epgNavLabel2" text="Movies" color="#AAAAAA" font="font:SmallBoldSystemFont" 
+                    translation="[14,16]" width="120" />
+            </Group>
+            <!-- Series -->
+            <Group id="epgNavItem3" translation="[590,12]">
+                <Rectangle id="epgNavBg3" width="130" height="56" color="0x00000000" opacity="0.0" cornerRadius="8" />
+                <Label id="epgNavLabel3" text="Series" color="#AAAAAA" font="font:SmallBoldSystemFont" 
+                    translation="[14,16]" width="120" />
+            </Group>
+            <!-- Live TV (ACTIVO) -->
+            <Group id="epgNavItem4" translation="[740,12]">
+                <Rectangle id="epgNavBg4" width="140" height="56" color="0xE50914" opacity="0.8" cornerRadius="8" />
+                <Label id="epgNavLabel4" text="Live TV" color="#FFFFFF" font="font:SmallBoldSystemFont" 
+                    translation="[14,16]" width="120" />
+            </Group>
+            <!-- Settings -->
+            <Group id="epgNavItem5" translation="[900,12]">
+                <Rectangle id="epgNavBg5" width="150" height="56" color="0x00000000" opacity="0.0" cornerRadius="8" />
+                <Label id="epgNavLabel5" text="Settings" color="#AAAAAA" font="font:SmallBoldSystemFont" 
+                    translation="[14,16]" width="130" />
+            </Group>
+        </Group>
+
+        <!-- ============ GUIDE UI GROUP ============ -->
+        <Group id="guideUI" translation="[0,80]">
+
+            <!-- LEFT SIDEBAR -->
+            <Rectangle width="500" height="1000" color="0x1A1A1AFF" />
+            <Rectangle width="1" height="1000" translation="[500, 0]" color="0x33333366" />
+            <Label id="sidebarTitle" text="CATEGORIES" translation="[18, 24]" width="464" font="font:SmallBoldSystemFont" color="0xE50914FF" />
+            <MarkupList
+                id="CategoryList"
+                translation="[0, 64]"
+                itemSize="[500, 50]"
+                itemSpacing="[0, 2]"
+                numRows="17"
+                drawFocusFeedback="false"
+                vertFocusAnimationStyle="floatingFocus"
+                itemComponentName="CategoryRowItem"
+                visible="true"
+            />
+
+            <!-- TOP AREA BACKGROUND -->
+            <Rectangle translation="[510, 0]" width="1410" height="380" color="0x1C1C1CFF" />
+
+            <!-- LINE 1: Date + Time  (Y=14) -->
+            <Label id="lblDate" translation="[540, 24]" width="300" font="font:SmallSystemFont" color="0x666666FF" />
+            <Label id="lblTime" translation="[810, 24]" width="200" font="font:SmallSystemFont" color="0x808080FF" />
+
+            <!-- LINE 2: Channel icon + name  (Y=50) -->
+            <Poster id="nowChIcon"
+                translation="[540, 70]"
+                width="36" height="36"
+                loadWidth="36" loadHeight="36"
+                loadDisplayMode="limitSize"
+                failedBitmapUri="pkg:/images/no-poster.jpg"
+                visible="false"
+            />
+            <Label id="nowChName"
+                translation="[586, 70]"
+                width="360"
+                font="font:MediumBoldSystemFont"
+                color="0xFFFFFFFF"
+                maxLines="1"
+            />
+
+            <!-- LINE 3: Category  (Y=82) -->
+            <Label id="catLabel"
+                translation="[586, 102]"
+                width="360"
+                font="font:SmallSystemFont"
+                color="0x606060FF"
+                maxLines="1"
+            />
+
+            <!-- LINE 4: NOW + time on same line (Y=120) -->
+            <Rectangle translation="[540, 142]" width="4" height="18" color="0xE50914FF" />
+            <Label text="NOW"
+                translation="[554, 140]"
+                font="font:SmallBoldSystemFont"
+                color="0xE50914FF"
+            />
+            <Label id="nowEpgTime"
+                translation="[670, 140]"
+                width="380"
+                font="font:SmallSystemFont"
+                color="0xAAAAAAFF"
+                maxLines="1"
+            />
+
+            <!-- LINE 5: NOW program title  (Y=150) -->
+            <Label id="nowEpgTitle"
+                translation="[554, 170]"
+                width="360"
+                font="font:SmallBoldSystemFont"
+                color="0xFFFFFFFF"
+                maxLines="1"
+            />
+
+            <!-- LINE 6: NEXT + time on same line (Y=190) -->
+            <Rectangle translation="[540, 212]" width="4" height="18" color="0x444444FF" />
+            <Label text="NEXT"
+                translation="[554, 210]"
+                font="font:SmallBoldSystemFont"
+                color="0x666666FF"
+            />
+            <Label id="nextEpgTime"
+                translation="[670, 210]"
+                width="370"
+                font="font:SmallSystemFont"
+                color="0x808080FF"
+                maxLines="1"
+            />
+
+            <!-- LINE 7: NEXT program title  (Y=220) -->
+            <Label id="nextEpgTitle"
+                translation="[554, 240]"
+                width="360"
+                font="font:SmallSystemFont"
+                color="0xAAAAAAFF"
+                maxLines="1"
+            />
+
+            <!-- VIDEO PREVIEW BORDER -->
+            <Rectangle id="videoBorder" translation="[1182, 85]" width="600" height="360" color="0x333333FF" />
+
+            <Label id="VideoLoading"
+                text="Select a channel"
+                translation="[1182, 260]"
+                width="600"
+                horizAlign="center"
+                font="font:SmallBoldSystemFont"
+                color="0x666666FF"
+                visible="true"
+            />
+
+            <!-- COLUMN HEADERS -->
+            <Rectangle translation="[510, 380]" width="1410" height="32" color="0x1A1A1AFF" />
+            <Label translation="[574, 384]" width="310" text="CHANNEL" font="font:SmallBoldSystemFont" color="0x666666FF" />
+            <Label translation="[898, 384]" width="460" text="NOW PLAYING" font="font:SmallBoldSystemFont" color="0xE50914CC" />
+            <Label translation="[1380, 384]" width="400" text="UP NEXT" font="font:SmallBoldSystemFont" color="0x555555FF" />
+
+            <!-- CHANNEL LIST -->
+            <MarkupList
+                id="ChannelList"
+                translation="[510, 414]"
+                itemSize="[1410, 68]"
+                itemSpacing="[0, 0]"
+                numRows="8"
+                drawFocusFeedback="false"
+                vertFocusAnimationStyle="floatingFocus"
+                itemComponentName="ChannelRowItem"
+                visible="true"
+            />
+        </Group>
+
+       <!-- ============ VIDEO CONTAINER ============ -->
+        <!-- Video is ALWAYS 1920x1080. In guide mode we scale down via container. -->
+        <!-- Guide: scale 0.3125 = 600/1920, positioned at [1182,90], clipped to 600x360 -->
+        <Group id="videoContainer" translation="[1182, 90]" scale="[0.3125, 0.333333]" clippingRect="[0, 0, 1920, 1080]">
+            <Video id="VideoPlayer"
+                translation="[0, 0]"
+                width="1920" height="1080"
+                enableUI="false"
+                visible="false"
+            />
+        </Group>
+
+        <!-- ============ FULLSCREEN FOCUS TRAP ============ -->
+        <LayoutGroup id="focusTrap" translation="[-100, -100]" visible="false">
+            <Button id="focusTrapBtn" />
+        </LayoutGroup>
+
+        <!-- ============ FULLSCREEN INFO OVERLAY ============ -->
+        <Group id="infoOverlay" visible="false">
+            <Rectangle translation="[0, 750]" width="1920" height="330" color="0x000000CC" />
+
+            <Poster id="infoChPoster" translation="[60, 810]" width="70" height="70" loadWidth="70" loadHeight="70" loadDisplayMode="limitSize" />
+            <Label id="infoChName" translation="[145, 815]" width="800" font="font:LargeBoldSystemFont" color="0xFFFFFFFF" />
+
+            <Label id="infoDateFull" translation="[1400, 815]" width="460" horizAlign="right" font="font:SmallBoldSystemFont" color="0x808080FF" />
+            <Label id="infoTimeFull" translation="[1400, 840]" width="460" horizAlign="right" font="font:MediumBoldSystemFont" color="0xFFFFFFFF" />
+
+            <!-- NOW -->
+            <Rectangle translation="[60, 890]" width="4" height="18" color="0xE50914FF" />
+            <Label text="NOW" translation="[72, 888]" font="font:SmallBoldSystemFont" color="0xE50914FF" />
+            <Label id="infoEpgTime" translation="[190, 888]" width="800" font="font:SmallSystemFont" color="0xAAAAAAFF" />
+            <Label id="infoEpgNow" translation="[102, 920]" width="860" font="font:SmallBoldSystemFont" color="0xFFFFFFFF" />
+
+            <!-- NEXT -->
+            <Rectangle translation="[60, 940]" width="4" height="18" color="0x555555FF" />
+            <Label text="NEXT" translation="[82, 958]" font="font:SmallBoldSystemFont" color="0x666666FF" />
+            <Label id="infoEpgLater" translation="[210, 958]" width="800" font="font:SmallSystemFont" color="0xAAAAAAFF" />
+
+            <Label translation="[60, 1000]" width="800" text="OK: Guide  |  UpDown: Channels" font="font:SmallSystemFont" color="0x555555FF" />
+        </Group>
+
+        <!-- ============ TIMERS ============ -->
+        <Timer id="clock" repeat="true" duration="60"/>
+        <Timer id="navInitTimer" repeat="false" duration="0.1"/>
+        <Timer id="infoTimer" repeat="false" duration="5"/>
+
+        <!-- ============ LOADING ============ -->
+        <LoadingIndicator
+            id="Loading"
+            imageUri="pkg:/components/LoadingIndicator/loader.png"
+            clockwise="true" spinInterval="2" fadeInterval="0.5"
+            spacing="20" imageWidth="80" text="Loading channels..."
+            width="1920" height="1080" centered="false"
+            translation="[0, 0]" textPadding="10"
+            font="font:SmallBoldSystemFont"
+            backgroundColor="0x141414" backgroundOpacity="0.95"
+        />
+    </children>
+</component>
