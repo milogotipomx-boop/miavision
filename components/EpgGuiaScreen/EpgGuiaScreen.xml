@@ -99,7 +99,7 @@
             />
             <Label id="nowChName"
                 translation="[586, 70]"
-                width="360"
+                width="540"
                 font="font:MediumBoldSystemFont"
                 color="0xFFFFFFFF"
                 maxLines="1"
@@ -108,7 +108,7 @@
             <!-- LINE 3: Category  (Y=82) -->
             <Label id="catLabel"
                 translation="[586, 102]"
-                width="360"
+                width="540"
                 font="font:SmallSystemFont"
                 color="0x606060FF"
                 maxLines="1"
@@ -123,7 +123,7 @@
             />
             <Label id="nowEpgTime"
                 translation="[670, 140]"
-                width="380"
+                width="500"
                 font="font:SmallSystemFont"
                 color="0xAAAAAAFF"
                 maxLines="1"
@@ -132,7 +132,7 @@
             <!-- LINE 5: NOW program title  (Y=150) -->
             <Label id="nowEpgTitle"
                 translation="[554, 170]"
-                width="360"
+                width="570"
                 font="font:SmallBoldSystemFont"
                 color="0xFFFFFFFF"
                 maxLines="1"
@@ -147,7 +147,7 @@
             />
             <Label id="nextEpgTime"
                 translation="[670, 210]"
-                width="370"
+                width="490"
                 font="font:SmallSystemFont"
                 color="0x808080FF"
                 maxLines="1"
@@ -156,19 +156,20 @@
             <!-- LINE 7: NEXT program title  (Y=220) -->
             <Label id="nextEpgTitle"
                 translation="[554, 240]"
-                width="360"
+                width="570"
                 font="font:SmallSystemFont"
                 color="0xAAAAAAFF"
                 maxLines="1"
             />
 
             <!-- VIDEO PREVIEW BORDER -->
-            <Rectangle id="videoBorder" translation="[1182, 85]" width="600" height="360" color="0x333333FF" />
+<Rectangle id="videoBorder" translation="[1002, 85]" width="600" height="360" color="0x333333FF" />
+
 
             <Label id="VideoLoading"
                 text="Select a channel"
-                translation="[1182, 260]"
-                width="600"
+                translation="[1002, 260]"
+                width="900"
                 horizAlign="center"
                 font="font:SmallBoldSystemFont"
                 color="0x666666FF"
@@ -179,7 +180,7 @@
             <Rectangle translation="[510, 380]" width="1410" height="32" color="0x1A1A1AFF" />
             <Label translation="[574, 384]" width="310" text="CHANNEL" font="font:SmallBoldSystemFont" color="0x666666FF" />
             <Label translation="[898, 384]" width="460" text="NOW PLAYING" font="font:SmallBoldSystemFont" color="0xE50914CC" />
-            <Label translation="[1380, 384]" width="400" text="UP NEXT" font="font:SmallBoldSystemFont" color="0x555555FF" />
+            <Label translation="[1200, 384]" width="400" text="UP NEXT" font="font:SmallBoldSystemFont" color="0x555555FF" />
 
             <!-- CHANNEL LIST -->
             <MarkupList
@@ -196,16 +197,17 @@
         </Group>
 
        <!-- ============ VIDEO CONTAINER ============ -->
-        <!-- Video is ALWAYS 1920x1080. In guide mode we scale down via container. -->
-        <!-- Guide: scale 0.3125 = 600/1920, positioned at [1182,90], clipped to 600x360 -->
-        <Group id="videoContainer" translation="[1182, 90]" scale="[0.3125, 0.333333]" clippingRect="[0, 0, 1920, 1080]">
-            <Video id="VideoPlayer"
-                translation="[0, 0]"
-                width="1920" height="1080"
-                enableUI="false"
-                visible="false"
-            />
-        </Group>
+<!-- Video is ALWAYS 1920x1080. In guide mode we scale down via container. -->
+<!-- Guide: scale 0.3125 = 600/1920, positioned at [1002,90], clipped to 600x360 -->
+<Group id="videoContainer" translation="[1002, 90]" scale="[0.3125, 0.333333]" clippingRect="[0, 0, 1920, 1080]">
+    <Video id="VideoPlayer"
+        translation="[0, 0]"
+        width="1920" height="1080"
+        enableUI="false"
+        visible="false"
+    />
+</Group>
+
 
         <!-- ============ FULLSCREEN FOCUS TRAP ============ -->
         <LayoutGroup id="focusTrap" translation="[-100, -100]" visible="false">
