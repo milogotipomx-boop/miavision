@@ -6,7 +6,7 @@
     </interface>
     <script type="text/brightscript" uri="pkg:/components/EpgGuiaScreen/ChannelRowItem.brs" />
     <children>
-        <Rectangle id="rowBg" width="1410" height="68" color="0x1A1A1AFF" />
+        <Rectangle id="rowBg" width="1410" height="68" color="0x00000000" />
         <Rectangle id="focusBg" width="1410" height="68" color="0x33333399" visible="false" />
         <!-- Channel logo -->
         <Poster id="chLogo" width="44" height="44" translation="[10, 12]" loadWidth="44" loadHeight="44" loadDisplayMode="limitSize" failedBitmapUri="pkg:/images/no-poster.jpg" />
