@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component name="CategoryRowItem" extends="Group">
+    <interface>
+        <field id="itemContent" type="node" onChange="onContentChange" />
+        <field id="focusPercent" type="float" onChange="onFocusChange" />
+    </interface>
+    <script type="text/brightscript">
+    <![CDATA[
+        sub Init()
+            m.bg = m.top.FindNode("bg")
+            m.focusBg = m.top.FindNode("focusBg")
+            m.label = m.top.FindNode("label")
+        end sub
+        sub onContentChange()
+            item = m.top.itemContent
+            if item = invalid then return
+            if item.title <> invalid then
+                m.label.text = item.title
+            end if
+        end sub
+        sub onFocusChange()
+            if m.top.focusPercent > 0.5 then
+                m.focusBg.visible = true
+                m.label.color = "0xFFFFFFFF"
+            else
+                m.focusBg.visible = false
+                m.label.color = "0xB3B3B3FF"
+            end if
+        end sub
+    ]]>
+    </script>
+    <children>
+        <Rectangle id="bg" width="500" height="50" color="0x1A1A1A00" />
+        <Rectangle id="focusBg" width="500" height="50" color="0xE5091466" visible="false" />
+        <Label id="label" translation="[14, 10]" width="472" height="30" font="font:SmallBoldSystemFont" color="0xB3B3B3FF" maxLines="1" />
+    </children>
+</component>
